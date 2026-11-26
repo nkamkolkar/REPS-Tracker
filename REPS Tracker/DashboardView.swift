@@ -14,10 +14,12 @@ struct DashboardView: View {
     private var incompleteActivities: [REPSActivity]
 
     @Query(sort: \REPSCategoryTag.name) private var allCategories: [REPSCategoryTag]
+    @Query(sort: [SortDescriptor(\REPSProperty.name)]) private var allProperties: [REPSProperty]
 
     @State private var currentActivity: REPSActivity?
     @State private var activityDescription = ""
     @State private var selectedCategory: REPSCategoryTag?
+    @State private var selectedProperty: REPSProperty?
 
     var body: some View {
         NavigationView {
@@ -63,21 +65,40 @@ struct DashboardView: View {
                             .padding()
                     }
 
+                    if !allProperties.isEmpty {
+                        Picker("Property", selection: $selectedProperty) {
+                            Text("Select Property").tag(Optional<REPSProperty>(nil))
+                            ForEach(allProperties) { property in
+                                Text(property.name).tag(Optional(property))
+                            }
+                        }
+                        .pickerStyle(.menu)
+                    } else {
+                        HStack(spacing: 8) {
+                            Image(systemName: "building.2")
+                            Text("No properties found. Add one in Settings → Properties.")
+                        }
+                        .foregroundColor(.red)
+                    }
+
                     Button("Start Activity") {
                         startNewActivity()
                     }
                     .buttonStyle(.borderedProminent)
-                    .disabled(selectedCategory == nil || activityDescription.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .disabled(selectedCategory == nil || selectedProperty == nil || activityDescription.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
 
                 Spacer()
+                
             }
             .padding()
             .navigationTitle("REPS Tracker")
             .onAppear {
                 restoreOngoingActivity()
             }
+            
         }
+        
     }
 
     private func restoreOngoingActivity() {
@@ -85,13 +106,15 @@ struct DashboardView: View {
             currentActivity = running
             activityDescription = running.activityDescription
             selectedCategory = running.category
+            selectedProperty = running.property
         }
     }
 
     private func startNewActivity() {
         let new = REPSActivity(
             activityDescription: activityDescription,
-            category: selectedCategory
+            category: selectedCategory,
+            property: selectedProperty
         )
         context.insert(new)
         try? context.save()

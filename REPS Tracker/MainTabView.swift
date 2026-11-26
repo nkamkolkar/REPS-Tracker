@@ -8,6 +8,7 @@
 
 import SwiftUI
 import SwiftData
+import Foundation
 
 struct MainTabView: View {
     @Environment(\.modelContext) private var context
@@ -21,20 +22,32 @@ struct MainTabView: View {
                     Label("Track", systemImage: "clock")
                 }
 
-            ActivityLogView()
+            FilteredActivityLogView()
                 .tabItem {
                     Label("Log", systemImage: "list.bullet.rectangle")
                 }
 
-            MapView()
-                .tabItem {
-                    Label("Map", systemImage: "map")
-                }
-
-            SettingsView()
-                .tabItem {
-                    Label("Settings", systemImage: "gearshape")
-                }
+            if FeatureFlags.showMapInV1 {
+                NewMapView()
+                    .tabItem{
+                        Label("Map", systemImage: "map")
+                    }
+            }
+            
+            NavigationStack{
+                AdvancedSettingsView()
+            }
+            .tabItem {
+                Label("Settings", systemImage: "gearshape")
+            }
+            
+            
+            NavigationStack {
+                HelpView()
+            }
+            .tabItem {
+                Label("Help", systemImage: "questionmark.circle")
+            }
         }
         .onAppear {
             if !didSeedCategories {
@@ -76,5 +89,4 @@ struct MapView: View {
     MainTabView()
         .modelContainer(for: [REPSActivity.self, REPSCategoryTag.self])
 }
-
 

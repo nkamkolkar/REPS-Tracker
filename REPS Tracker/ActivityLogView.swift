@@ -19,7 +19,11 @@ struct ActivityLogView: View {
     @Query(sort: [SortDescriptor(\REPSCategoryTag.name)])
     var allCategories: [REPSCategoryTag]
 
+    @Query(sort: [SortDescriptor(\REPSProperty.name)])
+    var allProperties: [REPSProperty]
+
     @State private var selectedCategory: REPSCategoryTag? = nil
+    @State private var selectedPropertyFilter: REPSProperty? = nil
     @State private var searchText = ""
 
     // 🔐 Deletion support state
@@ -31,6 +35,7 @@ struct ActivityLogView: View {
     var filteredActivities: [REPSActivity] {
         activities.filter { activity in
             (selectedCategory == nil || activity.category?.id == selectedCategory?.id) &&
+            (selectedPropertyFilter == nil || activity.property?.id == selectedPropertyFilter?.id) &&
             (searchText.isEmpty || activity.activityDescription.localizedCaseInsensitiveContains(searchText))
         }
     }
@@ -43,10 +48,39 @@ struct ActivityLogView: View {
                         .foregroundColor(.secondary)
                         .padding()
                 } else {
+                    // Property Filter Bar
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack {
+                            Button("All Properties") { selectedPropertyFilter = nil }
+                                .buttonStyle(.borderedProminent)
+                                .tint(selectedPropertyFilter == nil ? .accentColor : .gray)
+                            ForEach(allProperties) { prop in
+                                Button(prop.name) { selectedPropertyFilter = prop }
+                                    .buttonStyle(.borderedProminent)
+                                    .tint(selectedPropertyFilter?.id == prop.id ? .accentColor : .gray)
+                            }
+                        }
+                        .padding(.horizontal)
+                    }
+                    .padding(.vertical, 4)
+
                     List {
                         ForEach(filteredActivities) { activity in
                             NavigationLink(destination: ActivityDetailView(activity: activity)) {
                                 ActivityRow(activity: activity)
+                            }
+                            .swipeActions(edge: .trailing) {
+                                Menu {
+                                    ForEach(allProperties) { prop in
+                                        Button(prop.name) {
+                                            activity.property = prop
+                                            try? context.save()
+                                        }
+                                    }
+                                } label: {
+                                    Label("Assign Property", systemImage: "tag")
+                                }
+                                .tint(.blue)
                             }
                         }
                         .onDelete { indexSet in
@@ -62,6 +96,7 @@ struct ActivityLogView: View {
                 }
 
                 // Category Filter Bar
+                
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack {
                         Button("All") {
@@ -103,3 +138,4 @@ struct ActivityLogView: View {
         }
     }
 }
+

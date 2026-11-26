@@ -10,12 +10,12 @@ import SwiftData
 
 @main
 struct REPS_TrackerApp: App {
+    let modelContainer = try! ModelContainer(for: REPSActivity.self, REPSCategoryTag.self, UserProfile.self, REPSProperty.self)
+
     var body: some Scene {
         WindowGroup {
-            MainTabView()
+            RootView()
         }
-        .modelContainer(for: [REPSActivity.self, REPSCategoryTag.self])
+        .modelContainer(modelContainer)
     }
 }
-
-

@@ -1,4 +1,3 @@
-
 import SwiftUI
 import SwiftData
 
@@ -10,9 +9,13 @@ struct ContentView: View {
 
     @Query(sort: \REPSCategoryTag.name)
     private var categories: [REPSCategoryTag]
+    
+    @Query(sort: [SortDescriptor(\REPSProperty.name)])
+    private var properties: [REPSProperty]
 
     @State private var newDescription = ""
     @State private var selectedCategory: REPSCategoryTag?
+    @State private var selectedProperty: REPSProperty?
 
     var body: some View {
         NavigationView {
@@ -27,12 +30,20 @@ struct ContentView: View {
                         }
                     }
                     .pickerStyle(.menu)
+                    
+                    Picker("Property", selection: $selectedProperty) {
+                        Text("Property").tag(Optional<REPSProperty>(nil))
+                        ForEach(properties) { property in
+                            Text(property.name).tag(Optional(property))
+                        }
+                    }
+                    .pickerStyle(.menu)
 
                     Button(action: addActivity) {
                         Image(systemName: "plus.circle.fill")
                             .font(.title2)
                     }
-                    .disabled(newDescription.trimmingCharacters(in: .whitespaces).isEmpty || selectedCategory == nil)
+                    .disabled(newDescription.trimmingCharacters(in: .whitespaces).isEmpty || selectedCategory == nil || selectedProperty == nil)
                 }
                 .padding(.horizontal)
 
@@ -52,6 +63,10 @@ struct ContentView: View {
                                 Text(activity.category?.name ?? "New Category")
                                     .font(.subheadline)
                                     .foregroundColor(.secondary)
+                                
+                                Text(activity.property?.name ?? "No Property")
+                                    .font(.caption)
+                                    .foregroundColor(activity.property == nil ? .red : .secondary)
 
                                 if let end = activity.endTime {
                                     Text("Duration: \(formattedDuration(from: activity.startTime, to: end))")
@@ -73,11 +88,12 @@ struct ContentView: View {
     }
 
     private func addActivity() {
-        guard let category = selectedCategory else { return }
+        guard let category = selectedCategory, let property = selectedProperty else { return }
         let newActivity = REPSActivity(
             startTime: .now,
             activityDescription: newDescription,
-            category: category
+            category: category,
+            property: property
         )
         modelContext.insert(newActivity)
 

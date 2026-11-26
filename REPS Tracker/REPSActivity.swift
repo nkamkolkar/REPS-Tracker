@@ -5,18 +5,18 @@
 //  Created by Neelesh Kamkolkar on 7/1/25.
 //
 
-
 import Foundation
 import SwiftData
 import CoreLocation
 
 @Model
 class REPSActivity {
-    @Attribute(.unique) var id: UUID
     var startTime: Date
     var endTime: Date?
     var activityDescription: String
-    var category: REPSCategoryTag?  
+    var category: REPSCategoryTag?
+    //@Relationship(inverse: \REPSProperty.activities)
+    var property: REPSProperty?
     var notes: String?
 
     // Location Info
@@ -39,19 +39,18 @@ class REPSActivity {
     }
 
     init(
-        id: UUID = UUID(),
         startTime: Date = .now,
         activityDescription: String,
         category: REPSCategoryTag?,
+        property: REPSProperty? = nil,
         notes: String? = nil,
         isExported: Bool = false
     ) {
-        self.id = id
         self.startTime = startTime
         self.activityDescription = activityDescription
         self.category = category
+        self.property = property
         self.notes = notes
         self.isExported = isExported
     }
 }
-

@@ -9,39 +9,76 @@ import SwiftUI
 import SwiftData
 import CoreLocation
 import UniformTypeIdentifiers
+import Foundation
 
 struct SettingsView: View {
     @AppStorage("voiceLoggingEnabled") private var voiceLoggingEnabled = true
     @AppStorage("lastExportDate") private var lastExportDate: Date?
+    @AppStorage("isRegistered") private var isRegistered = false
+
     @State private var showingExportAlert = false
     @State private var showingLocationAlert = false
     @State private var locationStatus: CLAuthorizationStatus = CLLocationManager().authorizationStatus
 
+    @Query private var profiles: [UserProfile]
+
     var body: some View {
         NavigationView {
             Form {
-                // ✅ Replaces old REPSCategory enum list
+                // ✅ User Profile Section
+                Section(header: Text("👤 User Profile")) {
+                    if let user = profiles.first {
+                        HStack {
+                            Text("Name")
+                            Spacer()
+                            Text(user.name)
+                                .foregroundColor(.secondary)
+                        }
+                        if let email = user.email, !email.isEmpty {
+                            HStack {
+                                Text("Email")
+                                Spacer()
+                                Text(email)
+                                    .foregroundColor(.secondary)
+                            }
+                        }
+                        Button("Log Out") {
+                            isRegistered = false
+                        }
+                        .foregroundColor(.red)
+                    } else {
+                        Text("No profile found")
+                            .foregroundColor(.gray)
+                    }
+                }
+
+                // ✅ REPS Categories
                 Section(header: Text("🗂️ REPS Categories")) {
                     NavigationLink(destination: CategoryManagerView()) {
                         Label("Edit Activity Categories", systemImage: "tag")
                     }
                 }
 
-                Section(header: Text("🔊 Voice Logging")) {
-                    Toggle("Enable Voice Logging", isOn: $voiceLoggingEnabled)
-                        .disabled(true) // Until implemented
+                if FeatureFlags.showVoiceLoggingInV1 {
+                    Section(header: Text("🔊 Voice Logging")) {
+                        Toggle("Enable Voice Logging", isOn: $voiceLoggingEnabled)
+                            .disabled(true) // Until implemented
+                    }
                 }
 
-                Section(header: Text("📍 Location Permissions")) {
-                    HStack {
-                        Text("Status: \(statusText(for: locationStatus))")
-                        Spacer()
-                        Button("Request Access") {
-                            requestLocationAccess()
+                if FeatureFlags.showLocationSettingsInV1 {
+                    Section(header: Text("📍 Location Permissions")) {
+                        HStack {
+                            Text("Status: \(statusText(for: locationStatus))")
+                            Spacer()
+                            Button("Request Access") {
+                                requestLocationAccess()
+                            }
                         }
                     }
                 }
 
+                // ✅ iCloud Export
                 Section(header: Text("☁️ iCloud Drive Export")) {
                     Button("Export to iCloud Drive Now") {
                         exportNow()
@@ -53,6 +90,7 @@ struct SettingsView: View {
                     }
                 }
 
+                // ✅ REPS Compliance Info
                 Section(header: Text("ℹ️ Compliance Info")) {
                     Text("Only activities that are directly related to managing, maintaining, or improving rental property may qualify toward REPS time. Time spent acquiring knowledge or passive investment generally does **not** count.")
                         .font(.footnote)
@@ -68,6 +106,8 @@ struct SettingsView: View {
             }
         }
     }
+
+    // MARK: - Location & Export Support
 
     private func exportNow() {
         Task {
@@ -102,3 +142,4 @@ struct SettingsView: View {
         locationStatus = locationManager.authorizationStatus
     }
 }
+

@@ -16,10 +16,23 @@ struct ActivityRow: View {
             Text(activity.activityDescription)
                 .font(.headline)
 
+            if activity.property == nil {
+                Text("Assign a property to export")
+                    .font(.caption2)
+                    .foregroundColor(.red)
+            }
+
             HStack {
                 Text(activity.category?.name ?? "Uncategorized")
                     .font(.subheadline)
                     .foregroundColor(.secondary)
+
+                Text("·")
+                    .foregroundColor(.secondary)
+
+                Text(activity.property?.name ?? "No Property")
+                    .font(.subheadline)
+                    .foregroundColor(activity.property == nil ? .red : .secondary)
 
                 Spacer()
 
