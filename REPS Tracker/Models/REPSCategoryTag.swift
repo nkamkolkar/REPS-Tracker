@@ -10,7 +10,7 @@ import Foundation
 import SwiftData
 
 @Model
-class REPSCategoryTag: Identifiable {
+final class REPSCategoryTag: Identifiable {
     @Attribute(.unique) var id: UUID
     var name: String
     var iconName: String

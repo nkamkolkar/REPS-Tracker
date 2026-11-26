@@ -52,12 +52,7 @@ struct SettingsView: View {
                     }
                 }
 
-                // ✅ REPS Categories
-                Section(header: Text("🗂️ REPS Categories")) {
-                    NavigationLink(destination: CategoryManagerView()) {
-                        Label("Edit Activity Categories", systemImage: "tag")
-                    }
-                }
+              
 
                 if FeatureFlags.showVoiceLoggingInV1 {
                     Section(header: Text("🔊 Voice Logging")) {
@@ -78,25 +73,29 @@ struct SettingsView: View {
                     }
                 }
 
+                Section("Manage Properties") {
+    
+                    NavigationLink(destination: PropertyManagerView()) {
+                        Label("Manage Properties", systemImage: "building.2")
+                    }
+                }
+                
+                // ✅ REPS Categories
+                Section(header: Text("🗂️ REPS Activity Categories")) {
+                    NavigationLink(destination: CategoryManagerView()) {
+                        Label("Edit REPS Activity Categories", systemImage: "tag")
+                    }
+                }
+                
                 // ✅ iCloud Export
-                Section(header: Text("☁️ iCloud Drive Export")) {
-                    Button("Export to iCloud Drive Now") {
-                        exportNow()
-                    }
-                    if let last = lastExportDate {
-                        Text("Last export: \(last.formatted(date: .abbreviated, time: .shortened))")
-                            .font(.caption)
-                            .foregroundColor(.gray)
-                    }
+                Section(header: Text("☁️ Export Data")) {
+                    ExportView()
                 }
-
-                // ✅ REPS Compliance Info
-                Section(header: Text("ℹ️ Compliance Info")) {
-                    Text("Only activities that are directly related to managing, maintaining, or improving rental property may qualify toward REPS time. Time spent acquiring knowledge or passive investment generally does **not** count.")
-                        .font(.footnote)
-                        .foregroundColor(.secondary)
-                }
+       
+                
             }
+
+            
             .navigationTitle("Settings")
             .alert("Export Complete", isPresented: $showingExportAlert) {
                 Button("OK", role: .cancel) { }
@@ -104,6 +103,9 @@ struct SettingsView: View {
             .alert("Location Access Required", isPresented: $showingLocationAlert) {
                 Button("OK", role: .cancel) { }
             }
+            
+          
+            
         }
     }
 

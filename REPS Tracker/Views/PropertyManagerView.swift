@@ -28,6 +28,8 @@ struct PropertyManagerView: View {
             }
 
             Section("Existing Properties") {
+                
+                
                 ForEach(properties) { property in
                     HStack {
                         TextField("Name", text: Binding(

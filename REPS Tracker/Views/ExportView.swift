@@ -3,7 +3,7 @@ import SwiftData
 import UniformTypeIdentifiers
 import UIKit
 
-struct AdvancedSettingsView: View {
+struct ExportView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
 
@@ -16,8 +16,8 @@ struct AdvancedSettingsView: View {
     @State private var exportDocument = ActivityCSVDocument(data: Data())
 
     var body: some View {
-        Form {
-            Section("iCloud Drive & Export") {
+        
+            Section {
                 HStack {
                     Image(systemName: iCloudAvailable == true ? "icloud" : "icloud.slash")
                         .foregroundStyle(iCloudAvailable == true ? .blue : .red)
@@ -46,22 +46,7 @@ struct AdvancedSettingsView: View {
                 .disabled(activities.isEmpty)
             }
 
-            Section("Properties") {
-                if properties.isEmpty {
-                    Text("No properties yet. Add one below.")
-                        .foregroundStyle(.secondary)
-                } else {
-                    ForEach(properties) { prop in
-                        Text(prop.name)
-                    }
-                }
-
-                NavigationLink(destination: PropertyManagerView()) {
-                    Label("Manage Properties", systemImage: "building.2")
-                }
-            }
-        }
-        .navigationTitle("Settings")
+        .navigationTitle("Export Settings")
         .onAppear { checkICloud() }
         .fileExporter(
             isPresented: $isExporting,
@@ -84,6 +69,6 @@ struct AdvancedSettingsView: View {
 }
 
 #Preview {
-    NavigationStack { AdvancedSettingsView() }
+    NavigationStack { ExportView() }
         .modelContainer(for: [REPSActivity.self, REPSCategoryTag.self, REPSProperty.self])
 }

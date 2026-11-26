@@ -10,7 +10,7 @@ import SwiftData
 import CoreLocation
 
 @Model
-class REPSActivity {
+final class REPSActivity {
     var startTime: Date
     var endTime: Date?
     var activityDescription: String

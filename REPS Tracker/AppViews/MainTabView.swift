@@ -35,7 +35,7 @@ struct MainTabView: View {
             }
             
             NavigationStack{
-                AdvancedSettingsView()
+                SettingsView()
             }
             .tabItem {
                 Label("Settings", systemImage: "gearshape")

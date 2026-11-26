@@ -13,11 +13,11 @@ enum FeatureFlags {
     static let showMapInV1: Bool = true
 
     /// Hide Location permissions UI in Settings for V1
-    static let showLocationSettingsInV1: Bool = false
+    static let showLocationSettingsInV1: Bool = true
 
     /// Hide Voice Logging UI in Settings for V1
-    static let showVoiceLoggingInV1: Bool = false
+    static let showVoiceLoggingInV1: Bool = true
 
     /// Hide Biometric gate for V1 to reduce friction
-    static let showBiometricGateInV1: Bool = false
+    static let showBiometricGateInV1: Bool = true
 }
